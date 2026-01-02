@@ -17,7 +17,7 @@ from queue import Queue
 
 # FIXME:
 # - Order is not guaranteed
-# - Sometimes putting blocks on (I assume) self.not_full even when the queue isn't full. Even though self.not_full._lock.locked()==False. So it must be blocking on something else? Might have to step through it with a debugger.
+# - maxsize is only respected by put, not by put_priority
 class SetQueue(Queue):
     """
     A thread-safe queue that stores unique items using sets and supports priority items.

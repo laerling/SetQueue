@@ -3,6 +3,7 @@
 from enum import Enum
 from random import choice, randint, random
 from set_queue import SetQueue
+from time import sleep
 
 MAX_SIZE = 10
 
@@ -13,39 +14,49 @@ class QueueAction(Enum):
 
 q = SetQueue(MAX_SIZE)
 
+def queuelist():
+    return [i for i in q.queue]
+
+def queuelist_prio():
+    return [i for i in q.priority_queue]
+
 def print_queue():
-    print("priority queue:", [i for i in q.priority_queue], end=' ')
-    print("queue:", [i for i in q.queue])
+    print("priority queue:", queuelist_prio(), end=' ')
+    print("queue:", queuelist())
 
-def put_after_putpriority():
-    q.put_priority(1)
-    print_queue()
-    q.put(2)
-    print_queue()
-
-def random_put_get(times=100):
-    for _ in range(times):
-        action = choice(list(QueueAction))
-        print(_, len(q.queue))
-        if action == QueueAction.PUT:
-            print("Queue full? (q.not_full locked):", q.not_full._lock.locked())
-            if len(q.queue) >= MAX_SIZE - 1:
-                print("Cannot put on queue, it's full")
-            else:
-                v = random()
-                if randint(0,1):
-                    print(f"Putting {v} on the queue with priority")
-                    q.put_priority(v)
-                else:
-                    print(f"Putting {v} on the queue")
-                    q.put(v)
-        elif action == QueueAction.GET:
-            if len(q.queue):
-                v = q.get()
-                print(f"Got value from queue: {v}")
-            else:
-                print("Cannot get from queue, it's empty")
+tracking_queue = []
+tracking_queue_prio = []
+for i in range(100):
+    print()
+    action = choice(list(QueueAction))
+    if action == QueueAction.PUT:
+        print("Queue size:", q.qsize())
+        if q.qsize() >= MAX_SIZE:
+            print("Cannot put on queue, it's full")
         else:
-            raise Exception("fuck")
-
-put_after_putpriority()
+            v = i#random()
+            if randint(0,1):
+                print(f"Putting {v} on the queue with priority")
+                q.put_priority(v)
+                tracking_queue_prio.insert(0,v)
+            else:
+                print(f"Putting {v} on the queue")
+                q.put(v)
+                tracking_queue.insert(0,v)
+    elif action == QueueAction.GET:
+        if q.qsize():
+            v = q.get()
+            if len(queuelist_prio()) > 0:
+                expected = tracking_queue_prio[-1]
+                assert v == expected, f"Expected {expected} (prio), got {v}"
+                tracking_queue_prio.pop()
+            else:
+                expected = tracking_queue[-1]
+                assert v == expected, f"Expected {expected}, got {v}"
+                tracking_queue.pop()
+            print(f"Got value from queue: {v}")
+        else:
+            print("Cannot get from queue, it's empty")
+    else:
+        raise Exception("fuck")
+    print_queue()
